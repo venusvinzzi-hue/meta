@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projeto 33 Dias • Estratégia 69,45kg → 65kg</title>
+
+  <!-- Google Fonts: Inter para legibilidade premium -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF9F7',
+            rosebrand: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              200: '#FECDD3',
+              500: '#F43F5E',
+              600: '#E11D48',
+              700: '#BE123C',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-cream text-stone-900 font-sans antialiased selection:bg-rose-200 selection:text-rose-900 pb-24 md:pb-10">
+
+  <!-- Container de Notificações (Toast) - Substitui alert() -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Modal Customizado de Confirmação / Informação - Substitui confirm() e alert() -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-stone-200">
+      <h3 id="modal-title" class="text-lg font-bold text-stone-900 mb-2">Confirmar ação</h3>
+      <p id="modal-body" class="text-sm text-stone-600 mb-6 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="modal-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">Cancelar</button>
+        <button id="modal-confirm" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Principal (Sticky) -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Marca e Identidade -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-200 shrink-0">
+          <!-- Ícone Chama/Energia SVG -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c.5 4-2 6.5-2 9.5a4 4 0 008 0c0-2.5-1.5-4.5-3-6.5-.5 1.5-1.5 2-2.5 2 .5-2 0-3.5-.5-5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 14.5A5.5 5.5 0 1018 12.5" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-stone-900 truncate">Projeto 33 Dias</h1>
+          <p class="text-xs text-stone-500 font-medium truncate">30 Nov → 01 Jan • 1,62m • 69,45kg → 65kg</p>
+        </div>
+      </div>
+
+      <!-- Navegação Desktop -->
+      <nav class="hidden md:flex items-center bg-stone-100 p-1 rounded-2xl border border-stone-200/70" aria-label="Navegação Principal">
+        <button data-tab="hoje" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Painel</button>
+        <button data-tab="dieta" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Dieta</button>
+        <button data-tab="treino" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Treino &amp; Cardio</button>
+        <button data-tab="evolucao" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Evolução</button>
+      </nav>
+
+      <!-- Seletor Rápido do Dia da Jornada -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-prev-day" title="Dia anterior" class="w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-center px-2 py-1 bg-rose-50 border border-rose-100 rounded-xl min-w-[92px]">
+          <div id="header-day-label" class="text-xs font-extrabold text-rose-700 leading-tight">Dia 1 / 33</div>
+          <div id="header-date-label" class="text-[11px] font-medium text-rose-500 leading-tight">30 Nov (Seg)</div>
+        </div>
+        <button id="btn-next-day" title="Próximo dia" class="w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+
+    <!-- Banner Estratégico de Transparência e Ciência (Recolhível) -->
+    <section id="strategy-banner" class="bg-gradient-to-r from-stone-900 via-stone-800 to-rose-950 text-white rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-rose-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Estratégia Inteligente • Nutricionista &amp; Personal
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Meta Realista em 33 Dias: 69,45kg → 65kg (Fase 1)</h2>
+          <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+            Para uma mulher de <strong>1,62m e 69,45kg</strong>, eliminar <strong>4,5kg em 33 dias (chegando aos 65kg)</strong> com preservação de massa magra exige déficit calórico preciso (~1.450 kcal/dia), alta proteína (120g/dia), musculação e cardio diário. Perder 9,5kg (chegar a 60kg) em apenas 1 mês não é fisiologicamente seguro — por isso, <strong>65kg é a meta oficial de 1º de janeiro</strong> e <strong>60kg é a Fase 2</strong> (Jan–Fev) sem efeito sanfona!
+          </p>
+        </div>
+        <button id="btn-toggle-banner" class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">
+          Entendi ✓
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 1: PAINEL DO DIA (HOJE)                                -->
+    <!-- ========================================================== -->
+    <section id="tab-hoje" class="tab-panel space-y-6">
+
+      <!-- Grade de Resumo KPI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Score de Execução do Dia -->
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Execução Hoje</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="kpi-score" class="text-3xl font-extrabold text-stone-900">0%</span>
+              <span class="text-xs font-semibold text-emerald-600">do plano</span>
+            </div>
+            <p id="kpi-score-msg" class="text-xs text-stone-500 mt-1">Comece marcando suas metas</p>
+          </div>
+          <div class="relative w-16 h-16 shrink-0">
+            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="#F5F5F4" stroke-width="7" />
+              <circle id="kpi-score-ring" cx="32" cy="32" r="26" fill="none" stroke="#E11D48" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="transition-all duration-500" />
+            </svg>
+            <span id="kpi-score-icon" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-rose-600">🎯</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Peso Atual vs Meta -->
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Peso Atual</p>
+            <span id="kpi-imc-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">IMC 26,5</span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-current-weight" class="text-3xl font-extrabold text-stone-900">69,45</span>
+            <span class="text-sm font-semibold text-stone-400">kg</span>
+            <span id="kpi-weight-diff" class="ml-auto text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg">Faltam 4,45kg</span>
+          </div>
+          <div class="mt-3">
+            <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+              <div id="kpi-weight-bar" class="h-full bg-gradient-to-r from-rose-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-stone-400 font-medium mt-1">
+              <span>Início: 69,45</span>
+              <span class="text-emerald-600 font-semibold">Meta 01/Jan: 65,0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Calorias & Proteína -->
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Dieta Hoje</p>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Meta 1.450 kcal</span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-kcal" class="text-3xl font-extrabold text-stone-900">0</span>
+            <span class="text-xs font-semibold text-stone-400">/ 1450 kcal</span>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs">
+            <span class="text-stone-500 font-medium">Proteína consumida:</span>
+            <span id="kpi-protein" class="font-bold text-rose-600">0g / 120g</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Hidratação -->
+        <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Hidratação</p>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700">Meta 2,8L</span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-water" class="text-3xl font-extrabold text-sky-600">0,00</span>
+            <span class="text-xs font-semibold text-stone-400">litros</span>
+          </div>
+          <div class="mt-3 flex items-center gap-2">
+            <button id="btn-water-250" class="flex-1 py-1.5 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">+250ml</button>
+            <button id="btn-water-500" class="flex-1 py-1.5 px-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition">+500ml</button>
+            <button id="btn-water-reset" title="Zerar água de hoje" class="p-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-500 text-xs font-bold transition">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade Principal do Painel: Checklist Diário + Resumo do Treino/Cardio do Dia -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Coluna Esquerda: Pilares Diários -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-stone-900">5 Pilares Inegociáveis</h3>
+              <p class="text-xs text-stone-500">Foco total no dia de hoje para bater os 65kg</p>
+            </div>
+            <span id="phase-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700">Semana 1</span>
+          </div>
+
+          <div id="daily-habits-list" class="space-y-2.5">
+            <!-- Renderizado via JS -->
+          </div>
+
+          <!-- Nota Estratégica do Dia -->
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70">
+            <p class="text-xs font-bold text-amber-900 mb-1">💡 Dica do Estrategista para hoje</p>
+            <p id="daily-coach-tip" class="text-xs text-amber-800 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Resumo Rápido Treino + Cardio + Modo -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Programação de Hoje</p>
+              <h3 id="hoje-workout-title" class="text-xl font-extrabold text-stone-900 mt-0.5">Inferiores (Quadríceps + Glúteo)</h3>
+            </div>
+            <!-- Toggle Rápido Academia / Casa -->
+            <div class="inline-flex bg-stone-100 p-1 rounded-2xl border border-stone-200 self-start">
+              <button data-mode="academia" class="mode-toggle-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">🏋️‍♀️ Academia</button>
+              <button data-mode="casa" class="mode-toggle-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">🏠 Casa</button>
+            </div>
+          </div>
+
+          <!-- Cards de Resumo Treino e Cardio -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-stone-500 uppercase">Musculação / Força</span>
+                <span id="hoje-workout-progress" class="text-xs font-extrabold text-rose-600">0/6 feitos</span>
+              </div>
+              <p id="hoje-workout-summary" class="text-sm font-semibold text-stone-800"></p>
+              <p id="hoje-workout-duration" class="text-xs text-stone-500"></p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200/60 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-600 uppercase">Cardio Queima-Gordura</span>
+                <span id="hoje-cardio-time" class="text-xs font-extrabold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">20 min</span>
+              </div>
+              <p id="hoje-cardio-title" class="text-sm font-semibold text-stone-900"></p>
+              <p id="hoje-cardio-detail" class="text-xs text-stone-600"></p>
+            </div>
+          </div>
+
+          <!-- Botões de Ação Rápida -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button onclick="switchTab('treino')" class="w-full py-3.5 px-4 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold flex items-center justify-center gap-2 transition shadow-sm">
+              <span>Abrir Treino &amp; Cronômetro</span>
+              <span>→</span>
+            </button>
+            <button onclick="switchTab('dieta')" class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition shadow-sm">
+              <span>Ver Cardápio de Hoje</span>
+              <span>🥗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerta de Saúde / Acompanhamento -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/80 text-xs text-stone-500 flex items-start gap-3">
+        <span class="text-base shrink-0">🩺</span>
+        <p class="leading-relaxed">
+          <strong class="text-stone-700">Nota de Segurança Nutricional:</strong> Este plano foi calculado para uma mulher adulta de 1,62m e 69,45kg visando perda saudável com alta saciedade (~1.450 kcal, ~120g proteína). Caso possua condições médicas, restrições alimentares, dores articulares ou use medicações contínuas, ajuste o protocolo com seu médico ou nutricionista presencial.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 2: DIETA & PROTOCOLO NUTRICIONAL                       -->
+    <!-- ========================================================== -->
+    <section id="tab-dieta" class="tab-panel hidden space-y-6">
+
+      <!-- Cabeçalho de Macros da Dieta -->
+      <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Protocolo Déficit Inteligente • Sem Frutas e Sem Aveia</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 mt-0.5">Cardápio Diário • ~1.450 kcal</h2>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1">Refeições práticas e salgadas de alta saciedade, baixa retenção hídrica e proteína distribuída para proteger seus músculos.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-2xl self-start">
+            <span class="text-lg">🔥</span>
+            <div>
+              <div id="diet-total-consumed" class="text-sm font-extrabold text-emerald-800">0 / 1.450 kcal</div>
+              <div class="text-[11px] font-medium text-emerald-600">Marcadas hoje</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barras de Macros -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-100">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-rose-800">Proteínas (Meta: 120g)</span>
+              <span id="macro-p-val" class="text-rose-600">0g</span>
+            </div>
+            <div class="w-full h-2 bg-rose-100 rounded-full overflow-hidden">
+              <div id="macro-p-bar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-100">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-amber-800">Carboidratos (Meta: 135g)</span>
+              <span id="macro-c-val" class="text-amber-600">0g</span>
+            </div>
+            <div class="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
+              <div id="macro-c-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-emerald-800">Gorduras Boas (Meta: 46g)</span>
+              <span id="macro-g-val" class="text-emerald-600">0g</span>
+            </div>
+            <div class="w-full h-2 bg-emerald-100 rounded-full overflow-hidden">
+              <div id="macro-g-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Refeições com Substituições Interativas -->
+      <div id="meals-container" class="space-y-4">
+        <!-- Renderizado via JS -->
+      </div>
+
+      <!-- Estratégia Especial de Festas (Natal & Réveillon) + Lista de Compras -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Protocolo Natal e Ano Novo -->
+        <div class="bg-gradient-to-br from-rose-50 to-amber-50/50 rounded-3xl p-6 border border-rose-200/70 space-y-4">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center text-xl">🎄</span>
+            <div>
+              <h3 class="text-base font-extrabold text-stone-900">Blindagem: Natal &amp; Réveillon</h3>
+              <p class="text-xs text-stone-600">Como aproveitar dias 24, 25 e 31 sem perder os resultados</p>
+            </div>
+          </div>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-stone-700">
+            <li class="flex gap-2.5"><span class="font-bold text-rose-600">1.</span><span><strong>Nunca chegue com fome na ceia:</strong> faça café da manhã proteico, almoço leve (frango + salada) e um lanche de proteína 2h antes da festa.</span></li>
+            <li class="flex gap-2.5"><span class="font-bold text-rose-600">2.</span><span><strong>Regra do Prato Único:</strong> 50% saladas/legumes, 30% carnes magras (peru, chester, lombo, bacalhau) e 20% acompanhamentos favoritos (farofa, arroz à grega).</span></li>
+            <li class="flex gap-2.5"><span class="font-bold text-rose-600">3.</span><span><strong>Bebida inteligente:</strong> intercale 1 taça de espumante/vinho seco ou gin zero com 2 copos grandes de água com gás e limão.</span></li>
+            <li class="flex gap-2.5"><span class="font-bold text-rose-600">4.</span><span><strong>Manhã seguinte (25/12 e 01/01):</strong> 40 min de caminhada em ritmo moderado + 3L de água + retorno imediato ao cardápio (zero culpa, zero jejum extremo).</span></li>
+          </ul>
+        </div>
+
+        <!-- Lista de Compras da Semana -->
+        <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-stone-900">Lista de Compras Base</h3>
+              <p class="text-xs text-stone-500">Toque para riscar o que já tem em casa</p>
+            </div>
+            <button id="btn-reset-grocery" class="text-xs font-bold text-rose-600 hover:underline">Desmarcar tudo</button>
+          </div>
+          <div id="grocery-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 3: TREINO & CARDIO (ACADEMIA ↔ CASA)                   -->
+    <!-- ========================================================== -->
+    <section id="tab-treino" class="tab-panel hidden space-y-6">
+
+      <!-- Controles Superiores: Modo (Academia/Casa) e Dias da Semana -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Personal Trainer Integrado</span>
+            <h2 id="workout-main-title" class="text-xl sm:text-2xl font-extrabold text-stone-900 mt-0.5">Segunda • Inferiores (Quadríceps + Glúteo)</h2>
+            <p id="workout-main-subtitle" class="text-xs sm:text-sm text-stone-500 mt-1">Treino otimizado para tonificar e elevar o gasto calórico basal.</p>
+          </div>
+
+          <!-- Alternador Destacado Academia vs Casa -->
+          <div class="inline-flex bg-stone-100 p-1.5 rounded-2xl border border-stone-200 self-start">
+            <button data-mode="academia" class="mode-toggle-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+              <span>🏋️‍♀️</span><span>Modo Academia</span>
+            </button>
+            <button data-mode="casa" class="mode-toggle-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+              <span>🏠</span><span>Modo Casa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Seletor de Dia da Semana -->
+        <div id="weekday-selector" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Grade: Lista de Exercícios + Painel de Cardio & Cronômetro -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Lista de Exercícios (7 colunas) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-base font-extrabold text-stone-900">Protocolo de Exercícios</h3>
+            <span id="workout-done-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-stone-100 text-stone-700">0/0 concluídos</span>
+          </div>
+
+          <div id="exercises-list" class="space-y-3">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Cardio Prescrito + Cronômetro Interativo (5 colunas) -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Card do Cardio Prescrito -->
+          <div class="bg-gradient-to-br from-rose-600 to-rose-700 text-white rounded-3xl p-6 shadow-lg space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">Cardio do Dia</span>
+              <span id="cardio-badge-min" class="text-sm font-extrabold bg-white text-rose-700 px-3 py-1 rounded-full">20 min</span>
+            </div>
+            <div>
+              <h3 id="cardio-plan-title" class="text-xl font-extrabold">Esteira Inclinada 15%</h3>
+              <p id="cardio-plan-desc" class="text-xs sm:text-sm text-rose-100 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3.5 text-xs space-y-1">
+              <div class="flex justify-between"><span class="text-rose-200">Intensidade alvo:</span><strong id="cardio-zone">Zona 2 (125–140 bpm)</strong></div>
+              <div class="flex justify-between"><span class="text-rose-200">Gasto estimado:</span><strong id="cardio-kcal">~280 a 340 kcal</strong></div>
+              <div class="flex justify-between"><span class="text-rose-200">Melhor momento:</span><strong>Após a musculação ou separado</strong></div>
+            </div>
+            <button id="btn-toggle-cardio-done" class="w-full py-3 rounded-2xl bg-white text-rose-700 hover:bg-rose-50 font-extrabold text-sm transition shadow-sm">
+              Marcar Cardio como Concluído ✓
+            </button>
+          </div>
+
+          <!-- Cronômetro Interativo (Cardio e Descanso) -->
+          <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-stone-900">⏱️ Cronômetro</h3>
+              <div class="flex gap-1 bg-stone-100 p-1 rounded-xl text-xs font-bold">
+                <button id="timer-preset-cardio" class="px-2.5 py-1 rounded-lg bg-white shadow-sm text-stone-900">Cardio</button>
+                <button id="timer-preset-rest60" class="px-2.5 py-1 rounded-lg text-stone-500 hover:text-stone-800">60s</button>
+                <button id="timer-preset-rest45" class="px-2.5 py-1 rounded-lg text-stone-500 hover:text-stone-800">45s</button>
+              </div>
+            </div>
+
+            <div class="text-center py-4 bg-stone-50 rounded-2xl border border-stone-200/70">
+              <div id="timer-display" class="text-5xl font-extrabold tracking-tight text-stone-900 tabular-nums">20:00</div>
+              <p id="timer-label" class="text-xs font-semibold text-stone-500 mt-1">Pronto para iniciar</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button id="btn-timer-start" class="py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition">Iniciar ▶</button>
+              <button id="btn-timer-reset" class="py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold transition">Reiniciar ↺</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 4: EVOLUÇÃO, PESO & CALENDÁRIO DE 33 DIAS              -->
+    <!-- ========================================================== -->
+    <section id="tab-evolucao" class="tab-panel hidden space-y-6">
+
+      <!-- Gráfico de Peso + Formulário de Registro -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Gráfico Responsivo SVG -->
+        <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Curva de Emagrecimento</span>
+              <h2 class="text-xl font-extrabold text-stone-900">Evolução do Peso (69,45kg → 65,0kg)</h2>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-rose-500 inline-block"></span> Seu Peso</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Rota Ideal (65kg)</span>
+            </div>
+          </div>
+
+          <!-- Container do Gráfico SVG -->
+          <div id="weight-chart-container" class="w-full overflow-hidden rounded-2xl bg-stone-50 border border-stone-200/60 p-3">
+            <!-- SVG gerado dinamicamente -->
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/60">
+              <p class="text-[11px] font-semibold text-stone-500">Peso Inicial</p>
+              <p class="text-base sm:text-lg font-extrabold text-stone-900">69,45 kg</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/60">
+              <p class="text-[11px] font-semibold text-emerald-700">Eliminado até agora</p>
+              <p id="evo-lost-kg" class="text-base sm:text-lg font-extrabold text-emerald-700">0,00 kg</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200/60">
+              <p class="text-[11px] font-semibold text-rose-700">Falta p/ 65,0 kg</p>
+              <p id="evo-remaining-kg" class="text-base sm:text-lg font-extrabold text-rose-700">4,45 kg</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registro de Novo Peso -->
+        <div class="lg:col-span-4 bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-stone-900">Registrar Pesagem</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Pese-se em jejum, ao acordar, 2x por semana (ex: segundas e quintas) para evitar ruído de retenção.</p>
+            </div>
+
+            <form id="weight-form" class="space-y-3">
+              <div>
+                <label for="input-weight-date" class="block text-xs font-bold text-stone-700 mb-1">Data da Pesagem</label>
+                <select id="input-weight-date" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+              </div>
+              <div>
+                <label for="input-weight-val" class="block text-xs font-bold text-stone-700 mb-1">Peso na Balança (kg)</label>
+                <input id="input-weight-val" type="number" step="0.05" min="45" max="120" placeholder="Ex: 68.70" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-sm">
+                Salvar Peso no Gráfico
+              </button>
+            </form>
+          </div>
+
+          <!-- Histórico recente -->
+          <div class="pt-4 border-t border-stone-100">
+            <h4 class="text-xs font-bold text-stone-500 uppercase mb-2">Últimos Registros</h4>
+            <div id="weight-history-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendário Visual dos 33 Dias (30 Nov → 01 Jan) -->
+      <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-stone-900">Calendário da Jornada (30 Nov – 01 Jan)</h3>
+            <p class="text-xs text-stone-500">Toque em qualquer dia para inspecionar ou atualizar seus registros.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-stone-600">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> ≥80% Feito</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Parcial</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-400 inline-block"></span> Festas 🎄</span>
+          </div>
+        </div>
+
+        <div id="calendar-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+          <!-- 33 dias renderizados via JS -->
+        </div>
+      </div>
+
+      <!-- Mapa das 4 Semanas + Projeção Fase 2 (60kg) -->
+      <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-stone-900">Estratégia por Fases (30 Nov → 60kg Sustentável)</h3>
+            <p class="text-xs text-stone-500">O plano semanal para destravar o metabolismo sem perder massa magra</p>
+          </div>
+          <button id="btn-reset-all" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-red-50 hover:text-red-600 text-stone-600 text-xs font-bold transition">
+            Resetar Dados do App
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-1.5">
+            <span class="text-[11px] font-extrabold text-rose-600 uppercase">Sem 1 • 30/11–06/12</span>
+            <h4 class="text-sm font-bold text-stone-900">Desinflamação</h4>
+            <p class="text-xs text-stone-600 leading-relaxed">Corte de açúcar líquido e ultraprocessados + 2,8L água. Meta esperada: <strong>~67,8kg</strong> (gordura + desinchaço).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-1.5">
+            <span class="text-[11px] font-extrabold text-rose-600 uppercase">Sem 2 • 07/12–13/12</span>
+            <h4 class="text-sm font-bold text-stone-900">Tração Metabólica</h4>
+            <p class="text-xs text-stone-600 leading-relaxed">Progressão de carga na musculação e cardio diário firme. Meta esperada: <strong>~66,8kg</strong>.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-1.5">
+            <span class="text-[11px] font-extrabold text-rose-600 uppercase">Sem 3 • 14/12–20/12</span>
+            <h4 class="text-sm font-bold text-stone-900">Queima Máxima</h4>
+            <p class="text-xs text-stone-600 leading-relaxed">Pico de constância na dieta de 1.450 kcal + HIIT/Zona 2. Meta esperada: <strong>~65,8kg</strong>.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+            <span class="text-[11px] font-extrabold text-rose-700 uppercase">Sem 4–5 • 21/12–01/01</span>
+            <h4 class="text-sm font-bold text-stone-900">Blindagem &amp; 65kg</h4>
+            <p class="text-xs text-stone-700 leading-relaxed">Estratégia inteligente nas ceias de Natal e Réveillon. Fechamento em 01/01: <strong>~65,0kg</strong>.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <span class="text-[11px] font-extrabold text-emerald-700 uppercase">Fase 2 • Jan–Fev</span>
+            <h4 class="text-sm font-bold text-stone-900">Rumo aos 60kg</h4>
+            <p class="text-xs text-stone-700 leading-relaxed">Continuidade segura (-0,6 a -0,8kg/sem) por mais 6–7 semanas para consolidar <strong>60kg</strong> com corpo firme.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de Navegação Inferior (Mobile) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-2 py-2 flex items-center justify-around shadow-lg" aria-label="Navegação Mobile">
+    <button data-tab="hoje" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-bold transition min-w-[68px]">
+      <span class="text-lg leading-none">🏠</span>
+      <span>Painel</span>
+    </button>
+    <button data-tab="dieta" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-bold transition min-w-[68px]">
+      <span class="text-lg leading-none">🥗</span>
+      <span>Dieta</span>
+    </button>
+    <button data-tab="treino" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-bold transition min-w-[68px]">
+      <span class="text-lg leading-none">🏋️‍♀️</span>
+      <span>Treino</span>
+    </button>
+    <button data-tab="evolucao" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-bold transition min-w-[68px]">
+      <span class="text-lg leading-none">📈</span>
+      <span>Evolução</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- LÓGICA COMPLETA DO APLICATIVO                                -->
+  <!-- ============================================================ -->
+  <script>
+    /**
+     * ============================================================
+     * 1. CONFIGURAÇÕES & CONSTANTES DA JORNADA (30 NOV → 01 JAN)
+     * ============================================================
+     */
+    const STORAGE_KEY = 'projeto_33_dias_v1';
+    const USER_PROFILE = {
+      heightM: 1.62,
+      startWeight: 69.45,
+      targetWeightPhase1: 65.0,
+      targetWeightPhase2: 60.0,
+      waterGoalMl: 2800,
+      kcalGoal: 1450,
+      proteinGoal: 120,
+      carbGoal: 135,
+      fatGoal: 46,
+    };
+
+    const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const WEEKDAYS_FULL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+    const MONTHS_PT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+    /**
+     * Gera o array exato dos 33 dias: de 30 de Novembro de 2026 até 1 de Janeiro de 2027.
+     */
+    function buildJourneyDays() {
+      const days = [];
+      const start = new Date(2026, 10, 30); // 30 Nov 2026 (Segunda-feira)
+      for (let i = 0; i < 33; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const isHoliday = ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'].includes(iso);
+        const weekNum = Math.min(5, Math.floor(i / 7) + 1);
+        days.push({
+          index: i,
+          dayNum: i + 1,
+          iso,
+          dateObj: d,
+          dayOfMonth: d.getDate(),
+          monthShort: MONTHS_PT[d.getMonth()],
+          weekdayIndex: d.getDay(), // 0=Dom ... 6=Sáb
+          weekdayShort: WEEKDAYS_PT[d.getDay()],
+          weekdayFull: WEEKDAYS_FULL[d.getDay()],
+          labelShort: `${String(d.getDate()).padStart(2, '0')} ${MONTHS_PT[d.getMonth()]}`,
+          isHoliday,
+          weekNum,
+        });
+      }
+      return days;
+    }
+
+    const JOURNEY_DAYS = buildJourneyDays();
+
+    /**
+     * Dicas estratégicas rotativas do nutricionista/personal
+     */
+    const COACH_TIPS = [
+      'Comece o dia com 500ml de água antes do café. Isso ativa o intestino, reduz a retenção e evita confundir sede com fome.',
+      'Bater 120g de proteína hoje é o segredo para perder gordura mantendo o bumbum e as pernas firmes.',
+      'Não foi possível ir à academia? Troque para o Modo Casa agora! 20 a 30 minutos feitos valem 100x mais que um treino perfeito que não aconteceu.',
+      'Na musculação, controle a descida do movimento (2 a 3 segundos). Mais controle = mais recrutamento muscular e mais queima calórica.',
+      'Evite beliscar durante o preparo das refeições. Cada colherada fora de hora pode somar 150–250 kcal invisíveis no dia.',
+      'Priorize 7 a 8 horas de sono: dormir mal aumenta a grelina (hormônio da fome) e faz o corpo pedir doces no dia seguinte.',
+      'Na esteira a 15% de inclinação, NUNCA segure no painel: apoiar os braços reduz a queima calórica em até 30%. Prefira diminuir a velocidade e caminhar solta!',
+    ];
+
+    /**
+     * ============================================================
+     * 2. CARDÁPIO COMPLETO COM 3 OPÇÕES DE SUBSTITUIÇÃO POR REFEIÇÃO
+     *    100% SEM FRUTAS, SEM AVEIA E SEM CHIA/GRANOLA
+     *    Total diário aproximado: ~1.450 kcal | ~125g P | ~125g C | ~45g G
+     * ============================================================
+     */
+    const MEAL_PLAN = [
+      {
+        id: 'cafe',
+        time: '07:30 – 08:30',
+        name: 'Café da Manhã',
+        icon: '☕',
+        options: [
+          {
+            title: 'Ovos Mexidos + Pão Integral c/ Requeijão Light',
+            items: '2 ovos inteiros + 2 claras mexidos (ou omelete com orégano e tomate) • 2 fatias de pão 100% integral na chapa com 1 col. sopa (20g) requeijão light • Café preto ou com um fio de leite desnatado sem açúcar.',
+            kcal: 320, p: 25, c: 28, g: 11,
+          },
+          {
+            title: 'Crepioca Salgada de Frango ou Queijo Minas',
+            items: '1 ovo + 2 claras + 30g goma de tapioca batidos na frigideira • Recheio com 40g frango desfiado (ou 30g queijo minas frescal light) e orégano • Café preto sem açúcar.',
+            kcal: 310, p: 25, c: 27, g: 10,
+          },
+          {
+            title: 'Pão Francês sem Miolo c/ Ovos & Queijo Cottage',
+            items: '1 pão francês sem miolo (ou 1 folha Rap10 Fit) tostado • 2 ovos inteiros + 2 claras + 1 col. sopa queijo cottage ou creme de ricota light • Café preto.',
+            kcal: 315, p: 24, c: 29, g: 11,
+          },
+        ],
+      },
+      {
+        id: 'almoco',
+        time: '12:00 – 13:30',
+        name: 'Almoço Principal',
+        icon: '🍽️',
+        options: [
+          {
+            title: 'Prato Brasileiro Fit (Frango + Arroz & Feijão)',
+            items: '140g peito de frango grelhado (peso pronto) • 90g arroz branco/integral (3 col. sopa rasas) • 70g feijão cozido (1 concha pequena) • Prato cheio de salada verde + legumes (brócolis, cenoura, tomate) com 1 col. chá azeite + limão.',
+            kcal: 455, p: 44, c: 43, g: 12,
+          },
+          {
+            title: 'Patinho Moído + Batata Doce & Abobrinha',
+            items: '130g carne moída magra (patinho) refogada com temperos naturais • 130g batata doce ou mandioquinha cozida/airfryer • Abobrinha e vagem refogadas + folhas verdes à vontade + 1 col. chá azeite.',
+            kcal: 450, p: 41, c: 42, g: 13,
+          },
+          {
+            title: 'Filé de Tilápia + Purê de Abóbora Cabotiá',
+            items: '160g filé de tilápia grelhado com limão e ervas • 180g abóbora cabotiá assada ou em purê + 60g arroz • Salada de rúcula, pepino e tomate-cereja + 1 col. chá azeite.',
+            kcal: 440, p: 42, c: 41, g: 11,
+          },
+        ],
+      },
+      {
+        id: 'lanche',
+        time: '16:00 – 17:00',
+        name: 'Lanche da Tarde (Pré-Treino)',
+        icon: '🥪',
+        options: [
+          {
+            title: 'Sanduíche Natural de Frango Desfiado',
+            items: '2 fatias de pão 100% integral (ou pão sírio leve) • 80g frango desfiado temperado com 1 col. sopa requeijão light + cenoura ralada e alface • Café preto ou chá gelado zero.',
+            kcal: 275, p: 27, c: 28, g: 6,
+          },
+          {
+            title: 'Whey Gelado + Torradas c/ Creme de Ricota',
+            items: '1 scoop (30g) whey protein batido apenas com água bem gelada (ou 150ml leite desnatado) • 3 torradas integrais (ou 1 fatia pão integral) com 1 col. sopa creme de ricota light.',
+            kcal: 265, p: 27, c: 26, g: 5,
+          },
+          {
+            title: 'Tapioca Salgada de Frango ou Ovos',
+            items: '35g goma de tapioca na frigideira • 80g frango desfiado (ou 1 ovo + 2 claras) + 1 col. sopa queijo cottage • Café preto sem açúcar.',
+            kcal: 270, p: 25, c: 30, g: 5,
+          },
+        ],
+      },
+      {
+        id: 'jantar',
+        time: '19:30 – 20:30',
+        name: 'Jantar Leve & Desinflamatório',
+        icon: '🥗',
+        options: [
+          {
+            title: 'Frango ou Peixe + Legumes no Vapor/Airfryer',
+            items: '130g filé de frango ou tilápia grelhada • 100g batata inglesa assada com alecrim (ou 150g abóbora cabotiá) • Mix de legumes (couve-flor, brócolis, chuchu) + folhas verdes + 1 col. chá azeite.',
+            kcal: 335, p: 34, c: 24, g: 11,
+          },
+          {
+            title: 'Omeletão Caprese + Salada Crocante',
+            items: '2 ovos inteiros + 3 claras batidos com espinafre, tomate e 30g queijo minas frescal light • Salada grande de alface americana, pepino e rabanete + 1 col. chá azeite.',
+            kcal: 325, p: 31, c: 12, g: 16,
+          },
+          {
+            title: 'Wrap Leve (Rap10 Fit) de Patinho ou Atum',
+            items: '1 folha de Rap10 Fit/Integral • 110g patinho moído ou 1 lata de atum em água escorrido + 1 col. sopa creme de ricota light + alface e tomate.',
+            kcal: 340, p: 32, c: 24, g: 12,
+          },
+        ],
+      },
+      {
+        id: 'ceia',
+        time: '21:30 (Opcional)',
+        name: 'Ceia Anti-Compulsão',
+        icon: '🍵',
+        options: [
+          {
+            title: 'Chá Calmante + Queijo Minas ou Chocolate 70%',
+            items: 'Chá de camomila, mulungu ou erva-cidreira quente + 1 fatia fina (25g) queijo minas frescal light (ou 10g chocolate 70% cacau se bater vontade de doce).',
+            kcal: 75, p: 5, c: 2, g: 5,
+          },
+          {
+            title: 'Iogurte Natural ou Gelatina Zero',
+            items: '100g de iogurte natural desnatado com adoçante (ou 1 pote de gelatina zero açúcar) + chá quente.',
+            kcal: 65, p: 5, c: 7, g: 1,
+          },
+          {
+            title: 'Jejum Noturno Leve',
+            items: 'Apenas água ou chá de hortelã/camomila sem adoçar se já estiver saciada após o jantar.',
+            kcal: 0, p: 0, c: 0, g: 0,
+          },
+        ],
+      },
+    ];
+
+    /**
+     * Lista de compras semanal estruturada (sem frutas e sem aveia)
+     */
+    const GROCERY_ITEMS = [
+      'Peito de frango (1,5kg)',
+      'Patinho moído magro (800g)',
+      'Filé de tilápia ou atum (800g)',
+      'Ovos (2 a 3 dúzias)',
+      'Whey Protein (1 pote)',
+      'Requeijão light / Creme de ricota light',
+      'Queijo cottage ou minas frescal light',
+      'Iogurte natural desnatado / Gelatina zero',
+      'Arroz integral ou branco',
+      'Feijão cozido',
+      'Batata doce / Batata inglesa / Abóbora',
+      'Goma de tapioca',
+      'Pão 100% integral / Rap10 Fit / Torradas',
+      'Folhas verdes (alface, rúcula, espinafre)',
+      'Legumes (brócolis, abobrinha, cenoura, tomate)',
+      'Azeite extravirgem + Limões + Chás + Café',
+    ];
+
+    /**
+     * ============================================================
+     * 3. PLANILHA COMPLETA DE TREINOS (SEG → DOM)
+     *    Com versão ACADEMIA e versão CASA para TODOS os 7 dias!
+     *    Indexado por weekdayIndex: 0=Dom, 1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex, 6=Sáb
+     * ============================================================
+     */
+    const WORKOUT_SCHEDULE = {
+      1: {
+        shortFocus: 'Inferiores A',
+        title: 'Inferiores (Quadríceps + Glúteo)',
+        subtitle: 'Treino forte de pernas para acelerar o metabolismo por até 24h.',
+        duration: '45–50 min de força',
+        academia: [
+          { name: 'Agachamento Livre ou Smith', sets: '4x 10–12', rest: '60s', cue: 'Desça controlando em 3s, joelhos alinhados com a ponta dos pés.' },
+          { name: 'Leg Press 45°', sets: '4x 12', rest: '60s', cue: 'Pés na largura dos ombros, empurre pelo calcanhar sem travar o joelho.' },
+          { name: 'Afundo / Passada com Halteres', sets: '3x 10 cada perna', rest: '60s', cue: 'Tronco levemente inclinado à frente para ativar bem o glúteo.' },
+          { name: 'Cadeira Extensora', sets: '3x 15 (drop na última)', rest: '45s', cue: 'Segure 1 segundo no topo contraindo bem a coxa.' },
+          { name: 'Cadeira Abdutora', sets: '3x 15–20', rest: '45s', cue: 'Incline levemente o tronco à frente e mantenha tensão contínua.' },
+          { name: 'Prancha Isométrica', sets: '3x 40–50s', rest: '40s', cue: 'Umbigo puxado para dentro, glúteos contraídos, sem deixar o quadril cair.' },
+        ],
+        casa: [
+          { name: 'Agachamento Livre (ou com Mochila c/ livros)', sets: '4x 15', rest: '45s', cue: 'Desça bem devagar (3 segundos) e suba com firmeza.' },
+          { name: 'Agachamento Búlgaro (pé atrás no sofá/cadeira)', sets: '4x 10–12 cada', rest: '60s', cue: 'Excelente construtor de glúteo e coxa em casa.' },
+          { name: 'Afundo Reverso Alternado', sets: '3x 20 totais', rest: '45s', cue: 'Dê o passo para trás mantendo o peso na perna da frente.' },
+          { name: 'Agachamento Sumô Isométrico (parede ou livre)', sets: '3x 15 + 15s parado', rest: '45s', cue: 'Pés bem abertos apontados para fora; queima garantida!' },
+          { name: 'Elevação Pélvica Unilateral no Chão', sets: '3x 15 cada perna', rest: '45s', cue: 'Suba o quadril contraindo forte o glúteo por 2s no alto.' },
+          { name: 'Prancha Isométrica', sets: '3x 45s', rest: '30s', cue: 'Abdômen travado e respiração constante.' },
+        ],
+        cardio: {
+          minutes: 20,
+          academiaTitle: 'Esteira Inclinada 15% (Pós-Pernas)',
+          academiaDesc: '2 min aquecimento (inclinação 5%) + 16 min em inclinação 15% (vel. 3.5 a 4.2 km/h) SEM segurar no painel + 2 min desaquecimento. Curto, intenso e poupa os joelhos!',
+          casaTitle: 'Subida de Escada ou Step Intenso',
+          casaDesc: '20 min contínuos: subindo/descendo degrau ou escada em ritmo firme (ou circuito indoor: marcha rápida + step + agachamento sem peso).',
+          zone: 'Zona 2–3 (135–150 bpm)',
+          kcal: '~220 a 270 kcal',
+        },
+      },
+      2: {
+        shortFocus: 'Superiores + Core',
+        title: 'Superiores (Costas, Braços) + Abdômen',
+        subtitle: 'Define braços, melhora postura e mantém o déficit alto sem sobrecarregar as pernas.',
+        duration: '40 min de força',
+        academia: [
+          { name: 'Puxada Frontal na Polia (Pegada Aberta)', sets: '4x 12', rest: '50s', cue: 'Puxe a barra em direção ao peito fechando as escápulas.' },
+          { name: 'Remada Baixa Sentada (Triângulo)', sets: '3x 12', rest: '50s', cue: 'Coluna reta, cotovelos rentes ao corpo.' },
+          { name: 'Supino Reto ou Máquina Peitoral', sets: '3x 12', rest: '50s', cue: 'Movimento controlado, sem tirar os ombros do banco.' },
+          { name: 'Elevação Lateral com Halteres', sets: '3x 15', rest: '40s', cue: 'Suba até a linha dos ombros para desenhar a silhueta.' },
+          { name: 'Tríceps Corda + Rosca Direta (Bi-set)', sets: '3x 12 + 12', rest: '50s', cue: 'Faça os dois em sequência para dar tônus aos braços.' },
+          { name: 'Abdominal Supra no Colchonete + Infra', sets: '3x 15 + 15', rest: '40s', cue: 'Solte o ar ao contrair o abdômen.' },
+        ],
+        casa: [
+          { name: 'Flexão de Braços Inclinada (mãos no sofá/parede ou joelhos)', sets: '4x 10–12', rest: '45s', cue: 'Desça o peito perto do apoio com cotovelos a 45°.' },
+          { name: 'Remada Curvada com Mochila ou Garrafas 2L', sets: '4x 15', rest: '45s', cue: 'Coluna neutra, puxe o peso em direção ao umbigo.' },
+          { name: 'Desenvolvimento de Ombros (Garrafas/Halteres)', sets: '3x 15', rest: '45s', cue: 'Empurre acima da cabeça sem arquear a lombar.' },
+          { name: 'Mergulho de Tríceps na Cadeira Firme', sets: '3x 12', rest: '45s', cue: 'Quadril rente à cadeira, flexione os cotovelos para trás.' },
+          { name: 'Superman no Colchonete (Costas/Lombar)', sets: '3x 15', rest: '30s', cue: 'Eleve braços e pernas segurando 2s no alto.' },
+          { name: 'Abdominal Bicicleta + Prancha', sets: '3x 20 + 30s', rest: '40s', cue: 'Ritmo controlado girando bem o tronco.' },
+        ],
+        cardio: {
+          minutes: 25,
+          academiaTitle: 'Esteira Inclinada 15% (Queima Contínua)',
+          academiaDesc: '3 min aquecimento (inclinação 6%) + 20 min em inclinação 15% (vel. 3.8 a 4.5 km/h) sem segurar nas barras + 2 min leve. Alta queima em pouco tempo!',
+          casaTitle: 'Cardio Contínuo / Dança Fitness / Escada',
+          casaDesc: '25 min de caminhada em subida na rua OU aula de cardio/step em casa mantendo o batimento acelerado.',
+          zone: 'Zona 3 (138–155 bpm)',
+          kcal: '~280 a 340 kcal',
+        },
+      },
+      3: {
+        shortFocus: 'HIIT + Core',
+        title: 'Metabólico HIIT + Mobilidade & Core',
+        subtitle: 'Dia estratégico de alta queima calórica e recuperação muscular das pernas.',
+        duration: '25 min de Core/Mobilidade',
+        academia: [
+          { name: 'Mobilidade de Quadril e Coluna Torácica', sets: '2x 5 min', rest: '0s', cue: 'Solta tensões e melhora amplitude para o treino de quinta.' },
+          { name: 'Abdominal Infra na Paralela ou Solo', sets: '4x 15', rest: '40s', cue: 'Sem balançar o corpo, suba usando a força do abdômen.' },
+          { name: 'Abdominal Oblíquo (Twist Russo com Anilha)', sets: '3x 20 totais', rest: '40s', cue: 'Gire o tronco de um lado ao outro com controle.' },
+          { name: 'Prancha Lateral', sets: '3x 30s cada lado', rest: '30s', cue: 'Excelente para afinar e estabilizar a linha da cintura.' },
+          { name: 'Vacuum Abdominal (Vácuo)', sets: '4x 15–20s', rest: '30s', cue: 'Solte todo o ar e sugue o umbigo para dentro; fortalece o transverso.' },
+        ],
+        casa: [
+          { name: 'Alongamento Dinâmico (Gato-Vaca + Rotação)', sets: '2x 3 min', rest: '0s', cue: 'Prepara a coluna e alivia rigidez.' },
+          { name: 'Prancha Toca-Ombro', sets: '4x 20 totais', rest: '35s', cue: 'Evite balançar o quadril ao tirar a mão do chão.' },
+          { name: 'Abdominal Remador', sets: '3x 15', rest: '40s', cue: 'Abrace os joelhos subindo o tronco com controle.' },
+          { name: 'Prancha Lateral', sets: '3x 30s cada lado', rest: '30s', cue: 'Mantenha o corpo alinhado da cabeça aos pés.' },
+          { name: 'Vacuum Abdominal (Vácuo)', sets: '4x 15–20s', rest: '30s', cue: 'Foco na parede abdominal profunda.' },
+        ],
+        cardio: {
+          minutes: 20,
+          academiaTitle: 'HIIT Inclinado 15% (Efeito EPOC)',
+          academiaDesc: '3 min aquecimento + 7 ciclos de 1 min forte (inclinação 15%, vel. 4.8–5.5 km/h) / 1 min recuperação (inclinação 8%, vel. 3.5 km/h) + 3 min desaquecimento.',
+          casaTitle: 'HIIT Metabólico em Casa (25s ON / 20s OFF)',
+          casaDesc: '3 min aquecimento + 3 blocos de 5 min alternando: Polichinelo, Corrida Estacionária joelho alto, Escalador e Agachamento rápido + 2 min volta à calma.',
+          zone: 'Zona 4 (150–168 bpm nos tiros)',
+          kcal: '~260 a 320 kcal',
+        },
+      },
+      4: {
+        shortFocus: 'Inferiores B',
+        title: 'Inferiores (Posterior de Coxa + Glúteo)',
+        subtitle: 'Foco total na cadeia posterior para firmeza, estética e gasto energético.',
+        duration: '45–50 min de força',
+        academia: [
+          { name: 'Elevação Pélvica na Barra ou Máquina', sets: '4x 10–12', rest: '60s', cue: 'Pausa de 2 segundos no topo esmagando bem o glúteo.' },
+          { name: 'Stiff com Halteres ou Barra', sets: '4x 12', rest: '60s', cue: 'Coluna reta, jogue o quadril para trás sentindo alongar o posterior.' },
+          { name: 'Mesa Flexora (ou Cadeira Flexora)', sets: '4x 12–15', rest: '50s', cue: 'Não tire o quadril do banco ao flexionar.' },
+          { name: 'Agachamento Sumô com Halter', sets: '3x 12', rest: '50s', cue: 'Pés afastados, desça reto entre as pernas.' },
+          { name: 'Glúteo na Polia (Coice)', sets: '3x 15 cada perna', rest: '45s', cue: 'Sem arquear a lombar, movimento curto e controlado.' },
+          { name: 'Panturrilha em Pé', sets: '3x 15–20', rest: '40s', cue: 'Amplitude máxima subindo e descendo devagar.' },
+        ],
+        casa: [
+          { name: 'Elevação Pélvica c/ Peso (Mochila no quadril)', sets: '4x 15', rest: '45s', cue: 'Segure 2 segundos no pico de contração em cada repetição.' },
+          { name: 'Stiff com Mochila ou Garrafas (ou Unilateral)', sets: '4x 12–15', rest: '50s', cue: 'Joelhos semi-flexionados, coluna firme e peito aberto.' },
+          { name: 'Ponte de Glúteo com Marcha (Posterior)', sets: '3x 20 passos', rest: '45s', cue: 'Mantenha o quadril alto e dê pequenos passos à frente com os calcanhares.' },
+          { name: 'Glúteo 4 Apoios (Coice + Abdução)', sets: '3x 15 + 15 cada', rest: '40s', cue: 'Use caneleira se tiver, ou faça bem lento contraindo no alto.' },
+          { name: 'Agachamento Sumô Pulsado', sets: '3x 15', rest: '45s', cue: 'Desça e faça 2 pulsos embaixo antes de subir.' },
+          { name: 'Panturrilha no Degrau', sets: '3x 20', rest: '30s', cue: 'Suba na ponta dos pés e segure 1s.' },
+        ],
+        cardio: {
+          minutes: 20,
+          academiaTitle: 'Esteira Inclinada 15% (Ativação Glúteo)',
+          academiaDesc: '20 min a 15% de inclinação (vel. 3.5 a 4.2 km/h) com passadas firmes pelo calcanhar. Potencializa a queima e trabalha ainda mais glúteo e posterior!',
+          casaTitle: 'Subida/Step ou Caminhada Acelerada',
+          casaDesc: '20 min de subida e descida ritmada no degrau/step OU caminhada vigorosa em rua com ladeira.',
+          zone: 'Zona 2–3 (132–148 bpm)',
+          kcal: '~220 a 265 kcal',
+        },
+      },
+      5: {
+        shortFocus: 'Full Body',
+        title: 'Full Body Queima-Gordura (Circuito)',
+        subtitle: 'Treino dinâmico de corpo inteiro para fechar a semana útil com alto gasto calórico.',
+        duration: '40 min em circuito',
+        academia: [
+          { name: 'Agachamento Goblet (Halter no Peito)', sets: '3x 15', rest: '30s', cue: 'Ritmo fluido e boa profundidade.' },
+          { name: 'Remada Unilateral com Halter (Serrote)', sets: '3x 12 cada', rest: '30s', cue: 'Puxe firme ativando bem as costas.' },
+          { name: 'Avanço Alternado com Halteres', sets: '3x 16 totais', rest: '30s', cue: 'Passos firmes mantendo equilíbrio.' },
+          { name: 'Desenvolvimento com Halteres', sets: '3x 12', rest: '30s', cue: 'Abdômen contraído o tempo todo.' },
+          { name: 'Kettlebell Swing (ou Stiff Dinâmico)', sets: '3x 15', rest: '45s', cue: 'Impulso explosivo do quadril, excelente para gasto calórico.' },
+          { name: 'Escalador (Mountain Climber)', sets: '3x 30s', rest: '45s', cue: 'Finalizador metabólico para o core.' },
+        ],
+        casa: [
+          { name: 'Agachamento + Desenvolvimento (Thruster c/ garrafas)', sets: '4x 12', rest: '40s', cue: 'Agacha e já empurra acima da cabeça ao subir.' },
+          { name: 'Flexão de Braços (adaptada) + Prancha', sets: '3x 10 + 20s', rest: '40s', cue: 'Mantenha o core firme.' },
+          { name: 'Afundo Alternado', sets: '3x 16 totais', rest: '35s', cue: 'Ritmo contínuo para elevar o batimento.' },
+          { name: 'Remada com Mochila', sets: '3x 15', rest: '35s', cue: 'Feche bem as escápulas.' },
+          { name: 'Meio Burpee (sem impacto, passo a passo)', sets: '3x 12', rest: '45s', cue: 'Apoie as mãos no chão, leve os pés atrás, volte e levante.' },
+          { name: 'Escalador (Mountain Climber)', sets: '3x 30s', rest: '40s', cue: 'Acelere no final para fechar suando!' },
+        ],
+        cardio: {
+          minutes: 25,
+          academiaTitle: 'Esteira Inclinada 15% (Fechamento da Semana)',
+          academiaDesc: '3 min aquecimento + 20 min a 15% de inclinação (vel. 3.8 a 4.5 km/h) + 2 min desaquecimento. Foco em manter a postura ereta sem apoiar as mãos.',
+          casaTitle: 'Cardio Ritmado / Caminhada em Subida',
+          casaDesc: '25 min de atividade aeróbica firme (caminhada rápida com inclinação na rua, escada ou cardio indoor).',
+          zone: 'Zona 3 (135–152 bpm)',
+          kcal: '~270 a 330 kcal',
+        },
+      },
+      6: {
+        shortFocus: 'Cardio 15%',
+        title: 'Sábado: Protocolo 15% + Abdômen',
+        subtitle: 'Sessão mais completa a 15% de inclinação para gerar grande gasto calórico em apenas 30 minutos.',
+        duration: '15 min Core + 30 min Cardio 15%',
+        academia: [
+          { name: 'Abdominal Supra na Bola ou Solo', sets: '3x 20', rest: '30s', cue: 'Foco na queimação abdominal.' },
+          { name: 'Abdominal Infra', sets: '3x 15', rest: '30s', cue: 'Lombar sempre encostada no solo.' },
+          { name: 'Prancha Isométrica', sets: '3x 45s', rest: '30s', cue: 'Respiração controlada.' },
+        ],
+        casa: [
+          { name: 'Abdominal Supra no Tapete', sets: '3x 20', rest: '30s', cue: 'Suba tirando as escápulas do chão.' },
+          { name: 'Abdominal Bicicleta', sets: '3x 20 totais', rest: '30s', cue: 'Movimento amplo e controlado.' },
+          { name: 'Prancha Isométrica', sets: '3x 45s', rest: '30s', cue: 'Mantenha o corpo firme.' },
+        ],
+        cardio: {
+          minutes: 30,
+          academiaTitle: 'Protocolo Clássico 15% na Esteira (30 min)',
+          academiaDesc: '30 min na inclinação máxima de 15% (vel. 3.8 a 4.5 km/h, sem segurar no painel). Equivale a quase 1h de caminhada reta em gasto calórico!',
+          casaTitle: 'Caminhada Firme com Subidas (Rua/Parque)',
+          casaDesc: '30 min de caminhada em ritmo acelerado buscando trechos de ladeira ou escadarias.',
+          zone: 'Zona 2–3 (135–152 bpm)',
+          kcal: '~340 a 410 kcal',
+        },
+      },
+      0: {
+        shortFocus: 'Descanso Ativo',
+        title: 'Domingo: Recuperação Ativa & Preparo',
+        subtitle: 'Músculos se recuperam, cortisol abaixa e você prepara a semana para não falhar na dieta.',
+        duration: '15 min Mobilidade + 20 min Caminhada',
+        academia: [
+          { name: 'Alongamento Completo de Pernas e Costas', sets: '1x 15 min', rest: '0s', cue: 'Respire fundo em cada posição por 30 segundos.' },
+          { name: 'Organização das Marmitas da Semana (Meal Prep)', sets: '1x', rest: '0s', cue: 'Deixar frango e legumes pré-prontos garante 90% da dieta!' },
+        ],
+        casa: [
+          { name: 'Alongamento Relaxante / Yoga Leve', sets: '1x 15 min', rest: '0s', cue: 'Reduz estresse e melhora a qualidade do sono.' },
+          { name: 'Organização das Marmitas da Semana (Meal Prep)', sets: '1x', rest: '0s', cue: 'Prepare proteínas e legumes picados para facilitar segunda e terça.' },
+        ],
+        cardio: {
+          minutes: 20,
+          academiaTitle: 'Caminhada Leve Regenerativa (Sem 15%)',
+          academiaDesc: '20 min de caminhada leve na rua ou esteira plana (inclinação 2–3%) para descansar panturrilhas e lombar.',
+          casaTitle: 'Caminhada Leve ao Ar Livre',
+          casaDesc: '20 min de passeio tranquilo para ativar a circulação e recuperar as pernas para segunda-feira.',
+          zone: 'Zona 1–2 (110–125 bpm)',
+          kcal: '~110 a 150 kcal',
+        },
+      },
+    };
+
+    /**
+     * ============================================================
+     * 4. ESTADO DA APLICAÇÃO & PERSISTÊNCIA (LOCALSTORAGE)
+     * ============================================================
+     */
+    function createInitialState() {
+      return {
+        activeTab: 'hoje',
+        selectedDayIndex: 0, // Começa no Dia 1 (30 Nov 2026)
+        preferredMode: 'academia', // 'academia' ou 'casa'
+        bannerDismissed: false,
+        // Registros por dia ISO ('2026-11-30': { waterMl, mealsDone: {}, mealOption: {}, exercisesDone: {}, cardioDone, sleepDone, mode })
+        daysData: {},
+        // Registros de peso: { '2026-11-30': 69.45 }
+        weights: {
+          '2026-11-30': 69.45,
+        },
+        // Checklist da lista de compras
+        groceryChecked: {},
+      };
+    }
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          weights: { '2026-11-30': 69.45, ...(parsed.weights || {}) },
+          daysData: parsed.daysData || {},
+          groceryChecked: parsed.groceryChecked || {},
+        };
+      } catch (err) {
+        console.error('Erro ao carregar dados salvos:', err);
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Erro ao salvar dados no localStorage:', err);
+      }
+    }
+
+    /**
+     * Retorna (ou inicializa) os dados de um dia específico
+     */
+    function getDayRecord(iso) {
+      if (!appState.daysData[iso]) {
+        appState.daysData[iso] = {
+          waterMl: 0,
+          mealsDone: {},
+          mealOption: { cafe: 0, almoco: 0, lanche: 0, jantar: 0, ceia: 0 },
+          exercisesDone: {},
+          cardioDone: false,
+          sleepDone: false,
+          mode: appState.preferredMode,
+        };
+      }
+      return appState.daysData[iso];
+    }
+
+    function getCurrentDayObj() {
+      return JOURNEY_DAYS[appState.selectedDayIndex] || JOURNEY_DAYS[0];
+    }
+
+    /**
+     * ============================================================
+     * 5. UTILITÁRIOS DE UI (TOAST, MODAL, CÁLCULOS)
+     * ============================================================
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-stone-900 text-white' : type === 'info' ? 'bg-sky-600 text-white' : 'bg-rose-600 text-white';
+      el.className = `${bg} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 pointer-events-auto transition-all duration-300 opacity-0 translate-y-2`;
+      el.innerHTML = `<span>${type === 'success' ? '✓' : '💡'}</span><span>${message}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('opacity-0', 'translate-y-2');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function openConfirmModal(title, body, onConfirm) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const btnCancel = document.getElementById('modal-cancel');
+      const btnConfirm = document.getElementById('modal-confirm');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        btnCancel.onclick = null;
+        btnConfirm.onclick = null;
+      };
+
+      btnCancel.onclick = cleanup;
+      btnConfirm.onclick = () => {
+        cleanup();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+    }
+
+    /**
+     * Calcula calorias e macros consumidos em um dia
+     */
+    function calcDayMacros(record) {
+      let kcal = 0, p = 0, c = 0, g = 0, mainMealsCount = 0;
+      MEAL_PLAN.forEach((meal) => {
+        const optIdx = record.mealOption[meal.id] || 0;
+        const opt = meal.options[optIdx] || meal.options[0];
+        if (record.mealsDone[meal.id]) {
+          kcal += opt.kcal;
+          p += opt.p;
+          c += opt.c;
+          g += opt.g;
+          if (meal.id !== 'ceia') mainMealsCount++;
+        }
+      });
+      return { kcal, p, c, g, mainMealsCount };
+    }
+
+    /**
+     * Calcula o percentual de execução (0 a 100%) de um dia com base nos 5 pilares
+     */
+    function calcDayScore(dayObj) {
+      const rec = getDayRecord(dayObj.iso);
+      const macros = calcDayMacros(rec);
+      const mode = rec.mode || appState.preferredMode;
+      const workout = WORKOUT_SCHEDULE[dayObj.weekdayIndex];
+      const exList = workout[mode] || [];
+      const exDoneCount = exList.filter((_, idx) => rec.exercisesDone[`${mode}_${idx}`]).length;
+
+      let points = 0;
+      // 1. Dieta (25 pts proporcional às 4 refeições principais)
+      points += (macros.mainMealsCount / 4) * 25;
+      // 2. Treino de Força (25 pts proporcional aos exercícios feitos)
+      points += exList.length > 0 ? (exDoneCount / exList.length) * 25 : 25;
+      // 3. Cardio (20 pts)
+      if (rec.cardioDone) points += 20;
+      // 4. Hidratação (20 pts proporcional até 2.8L)
+      points += Math.min(1, rec.waterMl / USER_PROFILE.waterGoalMl) * 20;
+      // 5. Sono / Recuperação (10 pts)
+      if (rec.sleepDone) points += 10;
+
+      return Math.round(points);
+    }
+
+    /**
+     * Retorna o último peso registrado em ordem cronológica
+     */
+    function getLatestWeight() {
+      const dates = Object.keys(appState.weights).sort();
+      if (dates.length === 0) return USER_PROFILE.startWeight;
+      return Number(appState.weights[dates[dates.length - 1]]);
+    }
+
+    function formatBR(num, decimals = 2) {
+      return Number(num).toFixed(decimals).replace('.', ',');
+    }
+
+    /**
+     * ============================================================
+     * 6. RENDERIZAÇÃO DAS ABAS
+     * ============================================================
+     */
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+
+      // Atualiza botões desktop
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-stone-900 shadow-sm transition'
+          : 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-stone-500 hover:text-stone-800 transition';
+      });
+
+      // Atualiza botões mobile
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-extrabold text-rose-600 bg-rose-50 transition min-w-[68px]'
+          : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-500 transition min-w-[68px]';
+      });
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setWorkoutMode(mode) {
+      const dayObj = getCurrentDayObj();
+      const rec = getDayRecord(dayObj.iso);
+      rec.mode = mode;
+      appState.preferredMode = mode;
+      saveState();
+      renderAll();
+      showToast(mode === 'academia' ? 'Modo Academia ativado!' : 'Modo Casa ativado!', 'info');
+    }
+
+    function updateHeader() {
+      const dayObj = getCurrentDayObj();
+      document.getElementById('header-day-label').textContent = `Dia ${dayObj.dayNum} / 33`;
+      document.getElementById('header-date-label').textContent = `${dayObj.labelShort} (${dayObj.weekdayShort})`;
+      document.getElementById('btn-prev-day').disabled = appState.selectedDayIndex === 0;
+      document.getElementById('btn-next-day').disabled = appState.selectedDayIndex === JOURNEY_DAYS.length - 1;
+      document.getElementById('btn-prev-day').classList.toggle('opacity-40', appState.selectedDayIndex === 0);
+      document.getElementById('btn-next-day').classList.toggle('opacity-40', appState.selectedDayIndex === JOURNEY_DAYS.length - 1);
+
+      // Banner recolhível
+      document.getElementById('strategy-banner').classList.toggle('hidden', !!appState.bannerDismissed);
+
+      // Atualiza estilo dos toggles Academia / Casa em toda a página
+      const rec = getDayRecord(dayObj.iso);
+      const currentMode = rec.mode || appState.preferredMode;
+      document.querySelectorAll('.mode-toggle-btn').forEach((btn) => {
+        const active = btn.dataset.mode === currentMode;
+        if (active) {
+          btn.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+          btn.classList.remove('text-stone-500');
+        } else {
+          btn.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+          btn.classList.add('text-stone-500');
+        }
+      });
+    }
+
+    /**
+     * Renderiza ABA 1: Painel do Dia
+     */
+    function renderDashboard() {
+      const dayObj = getCurrentDayObj();
+      const rec = getDayRecord(dayObj.iso);
+      const mode = rec.mode || appState.preferredMode;
+      const workout = WORKOUT_SCHEDULE[dayObj.weekdayIndex];
+      const macros = calcDayMacros(rec);
+      const score = calcDayScore(dayObj);
+
+      // KPI 1: Score circular
+      document.getElementById('kpi-score').textContent = `${score}%`;
+      const circumference = 163.36;
+      const offset = circumference - (score / 100) * circumference;
+      document.getElementById('kpi-score-ring').style.strokeDashoffset = offset;
+      document.getElementById('kpi-score-ring').style.stroke = score >= 80 ? '#10B981' : '#E11D48';
+      document.getElementById('kpi-score-icon').textContent = score >= 100 ? '🏆' : score >= 80 ? '🔥' : '🎯';
+      document.getElementById('kpi-score-msg').textContent =
+        score >= 90 ? 'Dia impecável! Resultado garantido.' :
+        score >= 60 ? 'Ótimo ritmo! Continue firme.' :
+        'Cada check conta para os 65kg.';
+
+      // KPI 2: Peso & IMC
+      const currentWeight = getLatestWeight();
+      const imc = currentWeight / (USER_PROFILE.heightM * USER_PROFILE.heightM);
+      const totalToLose = USER_PROFILE.startWeight - USER_PROFILE.targetWeightPhase1; // 4.45
+      const lostSoFar = Math.max(0, USER_PROFILE.startWeight - currentWeight);
+      const remaining = Math.max(0, currentWeight - USER_PROFILE.targetWeightPhase1);
+      const pctProgress = Math.min(100, Math.max(0, (lostSoFar / totalToLose) * 100));
+
+      document.getElementById('kpi-current-weight').textContent = formatBR(currentWeight, 2);
+      document.getElementById('kpi-imc-badge').textContent = `IMC ${formatBR(imc, 1)}`;
+      document.getElementById('kpi-weight-diff').textContent = remaining === 0 ? 'Meta Batida! 🎉' : `Faltam ${formatBR(remaining, 2)}kg`;
+      document.getElementById('kpi-weight-bar').style.width = `${pctProgress}%`;
+
+      // KPI 3: Calorias & Proteína
+      document.getElementById('kpi-kcal').textContent = macros.kcal;
+      document.getElementById('kpi-protein').textContent = `${macros.p}g / ${USER_PROFILE.proteinGoal}g`;
+
+      // KPI 4: Água
+      document.getElementById('kpi-water').textContent = formatBR(rec.waterMl / 1000, 2);
+
+      // Semana e Dica
+      document.getElementById('phase-badge').textContent = `Semana ${dayObj.weekNum}`;
+      document.getElementById('daily-coach-tip').textContent = dayObj.isHoliday
+        ? 'Dia de festa! Aplique o Protocolo de Blindagem na aba Dieta: coma proteína antes, prato único equilibrado e muita água.'
+        : COACH_TIPS[dayObj.index % COACH_TIPS.length];
+
+      // 5 Pilares Checklist
+      const exList = workout[mode] || [];
+      const exDoneCount = exList.filter((_, idx) => rec.exercisesDone[`${mode}_${idx}`]).length;
+      const allExDone = exList.length > 0 && exDoneCount === exList.length;
+      const waterOk = rec.waterMl >= USER_PROFILE.waterGoalMl;
+      const dietOk = macros.mainMealsCount >= 4;
+
+      const habits = [
+        {
+          label: 'Dieta no Plano (4 refeições)',
+          sub: `${macros.mainMealsCount}/4 feitas • ${macros.p}g proteína`,
+          done: dietOk,
+          action: () => switchTab('dieta'),
+          actionLabel: 'Abrir',
+        },
+        {
+          label: `Treino de Força (${mode === 'academia' ? 'Academia' : 'Casa'})`,
+          sub: `${exDoneCount}/${exList.length} exercícios concluídos`,
+          done: allExDone,
+          action: () => switchTab('treino'),
+          actionLabel: 'Treinar',
+        },
+        {
+          label: `Cardio Obrigatório (${workout.cardio.minutes} min)`,
+          sub: mode === 'academia' ? workout.cardio.academiaTitle : workout.cardio.casaTitle,
+          done: rec.cardioDone,
+          toggle: () => {
+            rec.cardioDone = !rec.cardioDone;
+            saveState();
+            renderAll();
+            if (rec.cardioDone) showToast('Cardio concluído! Queima ativada 🔥');
+          },
+        },
+        {
+          label: 'Hidratação (2,8 Litros)',
+          sub: `${rec.waterMl}ml de ${USER_PROFILE.waterGoalMl}ml`,
+          done: waterOk,
+          action: () => {
+            rec.waterMl = Math.min(4500, rec.waterMl + 500);
+            saveState();
+            renderAll();
+            showToast('+500ml de água registrados 💧', 'info');
+          },
+          actionLabel: '+500ml',
+        },
+        {
+          label: 'Sono Reparador (7h a 8h)',
+          sub: 'Controla apetite e cortisol',
+          done: rec.sleepDone,
+          toggle: () => {
+            rec.sleepDone = !rec.sleepDone;
+            saveState();
+            renderAll();
+          },
+        },
+      ];
+
+      const habitsContainer = document.getElementById('daily-habits-list');
+      habitsContainer.innerHTML = '';
+      habits.forEach((h) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-3 p-3 rounded-2xl border transition ${
+          h.done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-stone-50/70 border-stone-200/70'
+        }`;
+
+        const left = document.createElement('button');
+        left.type = 'button';
+        left.className = 'flex items-center gap-3 text-left flex-1 min-w-0';
+        left.onclick = h.toggle || h.action;
+        left.innerHTML = `
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${
+            h.done ? 'bg-emerald-500 text-white' : 'bg-white border border-stone-300 text-transparent'
+          }">✓</span>
+          <div class="truncate">
+            <p class="text-xs sm:text-sm font-bold ${h.done ? 'text-emerald-900 line-through' : 'text-stone-800'} truncate">${h.label}</p>
+            <p class="text-[11px] text-stone-500 truncate">${h.sub}</p>
+          </div>
+        `;
+        row.appendChild(left);
+
+        if (h.actionLabel) {
+          const actBtn = document.createElement('button');
+          actBtn.type = 'button';
+          actBtn.className = 'px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-xs font-bold text-stone-700 shrink-0 transition';
+          actBtn.textContent = h.actionLabel;
+          actBtn.onclick = h.action;
+          row.appendChild(actBtn);
+        }
+
+        habitsContainer.appendChild(row);
+      });
+
+      // Resumo Treino e Cardio no Painel
+      document.getElementById('hoje-workout-title').textContent = `${dayObj.weekdayFull} • ${workout.title}`;
+      document.getElementById('hoje-workout-progress').textContent = `${exDoneCount}/${exList.length} feitos`;
+      document.getElementById('hoje-workout-summary').textContent = `${exList.length} exercícios no Modo ${mode === 'academia' ? 'Academia' : 'Casa'}`;
+      document.getElementById('hoje-workout-duration').textContent = workout.duration;
+      document.getElementById('hoje-cardio-time').textContent = `${workout.cardio.minutes} min`;
+      document.getElementById('hoje-cardio-title').textContent = mode === 'academia' ? workout.cardio.academiaTitle : workout.cardio.casaTitle;
+      document.getElementById('hoje-cardio-detail').textContent = `${workout.cardio.zone} • ${workout.cardio.kcal}`;
+    }
+
+    /**
+     * Renderiza ABA 2: Dieta
+     */
+    function renderDiet() {
+      const dayObj = getCurrentDayObj();
+      const rec = getDayRecord(dayObj.iso);
+      const macros = calcDayMacros(rec);
+
+      document.getElementById('diet-total-consumed').textContent = `${macros.kcal} / ${USER_PROFILE.kcalGoal} kcal`;
+      document.getElementById('macro-p-val').textContent = `${macros.p}g`;
+      document.getElementById('macro-c-val').textContent = `${macros.c}g`;
+      document.getElementById('macro-g-val').textContent = `${macros.g}g`;
+      document.getElementById('macro-p-bar').style.width = `${Math.min(100, (macros.p / USER_PROFILE.proteinGoal) * 100)}%`;
+      document.getElementById('macro-c-bar').style.width = `${Math.min(100, (macros.c / USER_PROFILE.carbGoal) * 100)}%`;
+      document.getElementById('macro-g-bar').style.width = `${Math.min(100, (macros.g / USER_PROFILE.fatGoal) * 100)}%`;
+
+      const container = document.getElementById('meals-container');
+      container.innerHTML = '';
+
+      MEAL_PLAN.forEach((meal) => {
+        const selectedIdx = rec.mealOption[meal.id] || 0;
+        const opt = meal.options[selectedIdx];
+        const isDone = !!rec.mealsDone[meal.id];
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl p-5 sm:p-6 border transition shadow-sm space-y-4 ${
+          isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-stone-200/80'
+        }`;
+
+        // Cabeçalho da Refeição
+        const header = document.createElement('div');
+        header.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        header.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-stone-100 flex items-center justify-center text-xl shrink-0">${meal.icon}</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-extrabold text-stone-900">${meal.name}</h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-stone-100 text-stone-600">${meal.time}</span>
+              </div>
+              <p class="text-xs font-semibold text-emerald-700 mt-0.5">${opt.kcal} kcal • ${opt.p}g P • ${opt.c}g C • ${opt.g}g G</p>
+            </div>
+          </div>
+        `;
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = isDone
+          ? 'px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition self-start sm:self-center'
+          : 'px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition self-start sm:self-center';
+        checkBtn.textContent = isDone ? 'Refeição Concluída ✓' : 'Marcar como Feita';
+        checkBtn.onclick = () => {
+          rec.mealsDone[meal.id] = !isDone;
+          saveState();
+          renderAll();
+          if (!isDone) showToast(`${meal.name} registrada!`);
+        };
+        header.appendChild(checkBtn);
+        card.appendChild(header);
+
+        // Pills de Opções de Substituição
+        const pillsWrap = document.createElement('div');
+        pillsWrap.className = 'flex flex-wrap gap-2';
+        meal.options.forEach((o, idx) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = idx === selectedIdx
+            ? 'px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold transition'
+            : 'px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition';
+          pill.textContent = `Opção ${idx + 1}`;
+          pill.onclick = () => {
+            rec.mealOption[meal.id] = idx;
+            saveState();
+            renderDiet();
+            renderDashboard();
+          };
+          pillsWrap.appendChild(pill);
+        });
+        card.appendChild(pillsWrap);
+
+        // Descrição detalhada da opção escolhida
+        const body = document.createElement('div');
+        body.className = 'p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-1';
+        body.innerHTML = `
+          <p class="text-sm font-bold text-stone-900">${opt.title}</p>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${opt.items}</p>
+        `;
+        card.appendChild(body);
+
+        container.appendChild(card);
+      });
+
+      // Renderiza Lista de Compras
+      const groceryContainer = document.getElementById('grocery-list');
+      groceryContainer.innerHTML = '';
+      GROCERY_ITEMS.forEach((item, idx) => {
+        const checked = !!appState.groceryChecked[idx];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs font-semibold transition ${
+          checked ? 'bg-emerald-50 border-emerald-200 text-emerald-800 line-through' : 'bg-stone-50 border-stone-200/70 text-stone-700 hover:bg-stone-100'
+        }`;
+        btn.innerHTML = `
+          <span class="w-4 h-4 rounded flex items-center justify-center shrink-0 text-[10px] ${
+            checked ? 'bg-emerald-500 text-white' : 'bg-white border border-stone-300 text-transparent'
+          }">✓</span>
+          <span>${item}</span>
+        `;
+        btn.onclick = () => {
+          appState.groceryChecked[idx] = !checked;
+          saveState();
+          renderDiet();
+        };
+        groceryContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * Renderiza ABA 3: Treino & Cardio
+     */
+    function renderWorkout() {
+      const dayObj = getCurrentDayObj();
+      const rec = getDayRecord(dayObj.iso);
+      const mode = rec.mode || appState.preferredMode;
+      const workout = WORKOUT_SCHEDULE[dayObj.weekdayIndex];
+      const exList = workout[mode] || [];
+
+      document.getElementById('workout-main-title').textContent = `${dayObj.weekdayFull} • ${workout.title}`;
+      document.getElementById('workout-main-subtitle').textContent = workout.subtitle;
+
+      // Seletor de dias da semana (Seg → Dom)
+      const weekdayOrder = [1, 2, 3, 4, 5, 6, 0];
+      const selector = document.getElementById('weekday-selector');
+      selector.innerHTML = '';
+      weekdayOrder.forEach((wIdx) => {
+        const active = wIdx === dayObj.weekdayIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'py-2.5 px-1 rounded-2xl bg-rose-600 text-white text-center shadow-sm transition'
+          : 'py-2.5 px-1 rounded-2xl bg-stone-50 hover:bg-stone-100 text-stone-600 border border-stone-200/70 text-center transition';
+        btn.innerHTML = `
+          <div class="text-xs font-extrabold">${WEEKDAYS_PT[wIdx]}</div>
+          <div class="text-[10px] ${active ? 'text-rose-100' : 'text-stone-400'} truncate px-0.5 hidden sm:block">${WORKOUT_SCHEDULE[wIdx].shortFocus}</div>
+        `;
+        btn.onclick = () => {
+          // Pula para o dia correspondente dentro da semana atual da jornada
+          const weekStart = Math.floor(appState.selectedDayIndex / 7) * 7;
+          const offsetMap = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6 };
+          const targetIdx = Math.min(JOURNEY_DAYS.length - 1, weekStart + offsetMap[wIdx]);
+          appState.selectedDayIndex = targetIdx;
+          saveState();
+          syncTimerToCurrentCardio();
+          renderAll();
+        };
+        selector.appendChild(btn);
+      });
+
+      // Lista de Exercícios
+      const listEl = document.getElementById('exercises-list');
+      listEl.innerHTML = '';
+      let doneCount = 0;
+
+      exList.forEach((ex, idx) => {
+        const key = `${mode}_${idx}`;
+        const isDone = !!rec.exercisesDone[key];
+        if (isDone) doneCount++;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `w-full text-left p-4 sm:p-5 rounded-3xl border transition flex items-start gap-4 ${
+          isDone ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-stone-200/80 hover:border-rose-300 shadow-sm'
+        }`;
+        card.onclick = () => {
+          rec.exercisesDone[key] = !isDone;
+          saveState();
+          renderAll();
+        };
+        card.innerHTML = `
+          <div class="w-7 h-7 mt-0.5 rounded-xl flex items-center justify-center shrink-0 text-xs font-extrabold transition ${
+            isDone ? 'bg-emerald-500 text-white' : 'bg-stone-100 text-stone-400 border border-stone-200'
+          }">${isDone ? '✓' : idx + 1}</div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm sm:text-base font-extrabold ${isDone ? 'text-emerald-900 line-through' : 'text-stone-900'}">${ex.name}</h4>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700">${ex.sets}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-stone-100 text-stone-600">⏱ ${ex.rest}</span>
+              </div>
+            </div>
+            <p class="text-xs text-stone-500 leading-relaxed"><strong class="text-stone-700">Dica do Personal:</strong> ${ex.cue}</p>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      document.getElementById('workout-done-badge').textContent = `${doneCount}/${exList.length} concluídos`;
+
+      // Card de Cardio
+      const c = workout.cardio;
+      document.getElementById('cardio-badge-min').textContent = `${c.minutes} min`;
+      document.getElementById('cardio-plan-title').textContent = mode === 'academia' ? c.academiaTitle : c.casaTitle;
+      document.getElementById('cardio-plan-desc').textContent = mode === 'academia' ? c.academiaDesc : c.casaDesc;
+      document.getElementById('cardio-zone').textContent = c.zone;
+      document.getElementById('cardio-kcal').textContent = c.kcal;
+
+      const btnCardio = document.getElementById('btn-toggle-cardio-done');
+      if (rec.cardioDone) {
+        btnCardio.textContent = 'Cardio Concluído Hoje! 🎉 (Desmarcar)';
+        btnCardio.className = 'w-full py-3 rounded-2xl bg-emerald-400 text-emerald-950 hover:bg-emerald-300 font-extrabold text-sm transition shadow-sm';
+      } else {
+        btnCardio.textContent = 'Marcar Cardio como Concluído ✓';
+        btnCardio.className = 'w-full py-3 rounded-2xl bg-white text-rose-700 hover:bg-rose-50 font-extrabold text-sm transition shadow-sm';
+      }
+    }
+
+    /**
+     * Renderiza ABA 4: Evolução, Gráfico SVG e Calendário 33 dias
+     */
+    function renderEvolution() {
+      const currentWeight = getLatestWeight();
+      const lost = Math.max(0, USER_PROFILE.startWeight - currentWeight);
+      const remaining = Math.max(0, currentWeight - USER_PROFILE.targetWeightPhase1);
+
+      document.getElementById('evo-lost-kg').textContent = `${formatBR(lost, 2)} kg`;
+      document.getElementById('evo-remaining-kg').textContent = `${formatBR(remaining, 2)} kg`;
+
+      // Popula o select de datas do formulário de peso
+      const selectDate = document.getElementById('input-weight-date');
+      const prevVal = selectDate.value || getCurrentDayObj().iso;
+      selectDate.innerHTML = '';
+      JOURNEY_DAYS.forEach((d) => {
+        const opt = document.createElement('option');
+        opt.value = d.iso;
+        opt.textContent = `Dia ${d.dayNum} • ${d.labelShort} (${d.weekdayShort})`;
+        selectDate.appendChild(opt);
+      });
+      selectDate.value = prevVal;
+
+      // Lista de histórico de pesos
+      const historyEl = document.getElementById('weight-history-list');
+      historyEl.innerHTML = '';
+      const sortedDates = Object.keys(appState.weights).sort().reverse();
+      sortedDates.forEach((iso) => {
+        const dayMeta = JOURNEY_DAYS.find((d) => d.iso === iso);
+        const w = appState.weights[iso];
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-stone-50 border border-stone-200/60';
+        row.innerHTML = `
+          <span class="font-semibold text-stone-600">${dayMeta ? dayMeta.labelShort : iso}</span>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-stone-900">${formatBR(w, 2)} kg</span>
+            ${iso !== '2026-11-30' ? `<button data-del-weight="${iso}" class="text-stone-400 hover:text-rose-600 font-bold px-1" title="Remover">✕</button>` : '<span class="text-[10px] text-rose-500 font-bold">Início</span>'}
+          </div>
+        `;
+        historyEl.appendChild(row);
+      });
+
+      historyEl.querySelectorAll('[data-del-weight]').forEach((btn) => {
+        btn.onclick = () => {
+          const iso = btn.dataset.delWeight;
+          delete appState.weights[iso];
+          saveState();
+          renderAll();
+          showToast('Registro de peso removido.', 'info');
+        };
+      });
+
+      // Desenha Gráfico SVG Responsivo
+      renderWeightChartSVG();
+
+      // Calendário Visual dos 33 Dias
+      const calGrid = document.getElementById('calendar-grid');
+      calGrid.innerHTML = '';
+      JOURNEY_DAYS.forEach((d) => {
+        const score = calcDayScore(d);
+        const isSelected = d.index === appState.selectedDayIndex;
+        let statusStyle = 'bg-stone-50 border-stone-200/80 text-stone-700';
+        if (score >= 80) statusStyle = 'bg-emerald-500 border-emerald-600 text-white';
+        else if (score >= 30) statusStyle = 'bg-amber-100 border-amber-300 text-amber-900';
+        else if (d.isHoliday) statusStyle = 'bg-rose-50 border-rose-300 text-rose-800';
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `p-2.5 rounded-2xl border text-left transition flex flex-col justify-between min-h-[68px] ${statusStyle} ${
+          isSelected ? 'ring-2 ring-offset-2 ring-stone-900' : 'hover:scale-[1.02]'
+        }`;
+        cell.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[10px] font-bold opacity-80">D${d.dayNum}</span>
+            <span class="text-[10px] font-bold">${d.isHoliday ? '🎄' : `${score}%`}</span>
+          </div>
+          <div class="mt-1">
+            <div class="text-xs font-extrabold leading-tight">${d.labelShort}</div>
+            <div class="text-[10px] opacity-80">${d.weekdayShort}</div>
+          </div>
+        `;
+        cell.onclick = () => {
+          appState.selectedDayIndex = d.index;
+          saveState();
+          syncTimerToCurrentCardio();
+          switchTab('hoje');
+          showToast(`Visualizando Dia ${d.dayNum} (${d.labelShort})`, 'info');
+        };
+        calGrid.appendChild(cell);
+      });
+    }
+
+    /**
+     * Gera o Gráfico SVG da Evolução de Peso vs Rota Ideal (69,45kg → 65,0kg)
+     */
+    function renderWeightChartSVG() {
+      const container = document.getElementById('weight-chart-container');
+      const W = 680, H = 240;
+      const padL = 44, padR = 24, padT = 20, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const entries = Object.keys(appState.weights)
+        .sort()
+        .map((iso) => {
+          const d = JOURNEY_DAYS.find((item) => item.iso === iso);
+          return d ? { idx: d.index, label: d.labelShort, weight: Number(appState.weights[iso]) } : null;
+        })
+        .filter(Boolean);
+
+      const allWeights = entries.map((e) => e.weight).concat([USER_PROFILE.startWeight, USER_PROFILE.targetWeightPhase1]);
+      const minW = Math.floor(Math.min(...allWeights) - 1);
+      const maxW = Math.ceil(Math.max(...allWeights) + 0.8);
+
+      const xScale = (dayIdx) => padL + (dayIdx / 32) * plotW;
+      const yScale = (kg) => padT + ((maxW - kg) / (maxW - minW)) * plotH;
+
+      // Linhas de grade horizontais
+      let gridLines = '';
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = minW + ((maxW - minW) / steps) * i;
+        const y = yScale(val);
+        gridLines += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E7E5E4" stroke-dasharray="4 4" stroke-width="1" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#78716C" font-weight="600">${val.toFixed(1)}</text>
+        `;
+      }
+
+      // Eixo X (marcos da jornada)
+      const xTicks = [0, 7, 14, 21, 25, 32];
+      let xLabels = '';
+      xTicks.forEach((idx) => {
+        const x = xScale(idx);
+        xLabels += `<text x="${x}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#78716C" font-weight="600">${JOURNEY_DAYS[idx].labelShort}</text>`;
+      });
+
+      // Linha de Rota Ideal (69.45 -> 65.0)
+      const idealLine = `<line x1="${xScale(0)}" y1="${yScale(USER_PROFILE.startWeight)}" x2="${xScale(32)}" y2="${yScale(USER_PROFILE.targetWeightPhase1)}" stroke="#10B981" stroke-width="2.5" stroke-dasharray="6 5" />`;
+
+      // Curva do peso real
+      const polyPoints = entries.map((e) => `${xScale(e.idx)},${yScale(e.weight)}`).join(' ');
+      const actualPath = entries.length > 1
+        ? `<polyline fill="none" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />`
+        : '';
+
+      // Pontos clicáveis/visuais
+      const dots = entries.map((e) => `
+        <g>
+          <circle cx="${xScale(e.idx)}" cy="${yScale(e.weight)}" r="5.5" fill="#E11D48" stroke="#FFFFFF" stroke-width="2" />
+          <text x="${xScale(e.idx)}" y="${yScale(e.weight) - 10}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1C1917">${formatBR(e.weight, 2)}</text>
+        </g>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="Gráfico de evolução do peso">
+          ${gridLines}
+          ${xLabels}
+          ${idealLine}
+          ${actualPath}
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function renderAll() {
+      updateHeader();
+      renderDashboard();
+      renderDiet();
+      renderWorkout();
+      renderEvolution();
+    }
+
+    /**
+     * ============================================================
+     * 7. CRONÔMETRO INTERATIVO (CARDIO & DESCANSO) + SOM WEB AUDIO
+     * ============================================================
+     */
+    let timerState = {
+      totalSeconds: 20 * 60,
+      remainingSeconds: 20 * 60,
+      running: false,
+      intervalId: null,
+      preset: 'cardio',
+    };
+
+    function playBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {
+        // Ignora caso áudio seja bloqueado pelo navegador
+      }
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timerState.remainingSeconds / 60);
+      const s = timerState.remainingSeconds % 60;
+      document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('btn-timer-start').textContent = timerState.running ? 'Pausar ⏸' : 'Iniciar ▶';
+    }
+
+    function setTimerPreset(preset) {
+      stopTimer();
+      timerState.preset = preset;
+      const dayObj = getCurrentDayObj();
+      const cardioMin = WORKOUT_SCHEDULE[dayObj.weekdayIndex].cardio.minutes;
+
+      if (preset === 'cardio') {
+        timerState.totalSeconds = cardioMin * 60;
+        document.getElementById('timer-label').textContent = `Cardio de hoje (${cardioMin} min)`;
+      } else if (preset === 'rest60') {
+        timerState.totalSeconds = 60;
+        document.getElementById('timer-label').textContent = 'Descanso entre séries (60s)';
+      } else {
+        timerState.totalSeconds = 45;
+        document.getElementById('timer-label').textContent = 'Descanso rápido (45s)';
+      }
+
+      timerState.remainingSeconds = timerState.totalSeconds;
+
+      // Atualiza visual dos botões de preset
+      ['cardio', 'rest60', 'rest45'].forEach((p) => {
+        const btn = document.getElementById(`timer-preset-${p}`);
+        if (p === preset) {
+          btn.className = 'px-2.5 py-1 rounded-lg bg-white shadow-sm text-stone-900';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-stone-500 hover:text-stone-800';
+        }
+      });
+
+      updateTimerUI();
+    }
+
+    function syncTimerToCurrentCardio() {
+      if (!timerState.running && timerState.preset === 'cardio') {
+        setTimerPreset('cardio');
+      }
+    }
+
+    function stopTimer() {
+      if (timerState.intervalId) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+      timerState.running = false;
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerState.running) {
+        stopTimer();
+        document.getElementById('timer-label').textContent = 'Pausado';
+      } else {
+        if (timerState.remainingSeconds <= 0) {
+          timerState.remainingSeconds = timerState.totalSeconds;
+        }
+        timerState.running = true;
+        document.getElementById('timer-label').textContent = 'Em andamento — foco total!';
+        timerState.intervalId = setInterval(() => {
+          timerState.remainingSeconds--;
+          updateTimerUI();
+          if (timerState.remainingSeconds <= 0) {
+            stopTimer();
+            playBeep();
+            document.getElementById('timer-label').textContent = 'Tempo concluído! 🎉';
+            showToast('Cronômetro finalizado! Excelente trabalho 🔥');
+          }
+        }, 1000);
+        updateTimerUI();
+      }
+    }
+
+    /**
+     * ============================================================
+     * 8. EVENT LISTENERS & INICIALIZAÇÃO
+     * ============================================================
+     */
+    function bindEvents() {
+      // Abas Desktop e Mobile
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Navegação entre dias (Anterior / Próximo)
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        if (appState.selectedDayIndex > 0) {
+          appState.selectedDayIndex--;
+          saveState();
+          syncTimerToCurrentCardio();
+          renderAll();
+        }
+      });
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        if (appState.selectedDayIndex < JOURNEY_DAYS.length - 1) {
+          appState.selectedDayIndex++;
+          saveState();
+          syncTimerToCurrentCardio();
+          renderAll();
+        }
+      });
+
+      // Fechar banner estratégico
+      document.getElementById('btn-toggle-banner').addEventListener('click', () => {
+        appState.bannerDismissed = true;
+        saveState();
+        updateHeader();
+      });
+
+      // Alternadores Academia / Casa
+      document.querySelectorAll('.mode-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setWorkoutMode(btn.dataset.mode));
+      });
+
+      // Botões de Água
+      document.getElementById('btn-water-250').addEventListener('click', () => {
+        const rec = getDayRecord(getCurrentDayObj().iso);
+        rec.waterMl = Math.min(5000, rec.waterMl + 250);
+        saveState();
+        renderAll();
+        showToast('+250ml de água 💧', 'info');
+      });
+      document.getElementById('btn-water-500').addEventListener('click', () => {
+        const rec = getDayRecord(getCurrentDayObj().iso);
+        rec.waterMl = Math.min(5000, rec.waterMl + 500);
+        saveState();
+        renderAll();
+        showToast('+500ml de água 💧', 'info');
+      });
+      document.getElementById('btn-water-reset').addEventListener('click', () => {
+        const rec = getDayRecord(getCurrentDayObj().iso);
+        rec.waterMl = 0;
+        saveState();
+        renderAll();
+      });
+
+      // Toggle Cardio Concluído
+      document.getElementById('btn-toggle-cardio-done').addEventListener('click', () => {
+        const rec = getDayRecord(getCurrentDayObj().iso);
+        rec.cardioDone = !rec.cardioDone;
+        saveState();
+        renderAll();
+        if (rec.cardioDone) showToast('Cardio concluído! Menos calorias, mais resultado 🔥');
+      });
+
+      // Controles do Cronômetro
+      document.getElementById('timer-preset-cardio').addEventListener('click', () => setTimerPreset('cardio'));
+      document.getElementById('timer-preset-rest60').addEventListener('click', () => setTimerPreset('rest60'));
+      document.getElementById('timer-preset-rest45').addEventListener('click', () => setTimerPreset('rest45'));
+      document.getElementById('btn-timer-start').addEventListener('click', toggleTimer);
+      document.getElementById('btn-timer-reset').addEventListener('click', () => setTimerPreset(timerState.preset));
+
+      // Formulário de Peso
+      document.getElementById('weight-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const iso = document.getElementById('input-weight-date').value;
+        const val = parseFloat(document.getElementById('input-weight-val').value);
+        if (isNaN(val) || val < 45 || val > 120) {
+          showToast('Insira um peso válido entre 45kg e 120kg.', 'error');
+          return;
+        }
+        appState.weights[iso] = Number(val.toFixed(2));
+        document.getElementById('input-weight-val').value = '';
+        saveState();
+        renderAll();
+        showToast(`Peso ${formatBR(val, 2)}kg salvo no gráfico!`);
+      });
+
+      // Limpar lista de compras
+      document.getElementById('btn-reset-grocery').addEventListener('click', () => {
+        appState.groceryChecked = {};
+        saveState();
+        renderDiet();
+        showToast('Lista de compras desmarcada.', 'info');
+      });
+
+      // Resetar todos os dados do aplicativo (com Modal customizado)
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        openConfirmModal(
+          'Resetar todos os dados?',
+          'Isso vai apagar os treinos marcados, registros de água, refeições e pesagens salvas neste navegador, voltando ao estado inicial (69,45kg em 30 Nov).',
+          () => {
+            appState = createInitialState();
+            saveState();
+            setTimerPreset('cardio');
+            switchTab('hoje');
+            showToast('Aplicativo reiniciado com sucesso.', 'info');
+          }
+        );
+      });
+    }
+
+    // Inicialização ao carregar a página
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      setTimerPreset('cardio');
+      switchTab(appState.activeTab || 'hoje');
+    });
+  </script>
+</body>
+</html>
